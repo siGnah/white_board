@@ -1,4 +1,10 @@
+//my imports
 import white_board/shapes.{type Shape}
+
+//gleam
+import gleam/int
+import gleam/string
+import gleam/list
 
 //lustre
 import lustre/element.{type Element}
@@ -17,7 +23,7 @@ pub fn draw(shape: Shape, selected: Bool) -> Element(msg) {
   }
 
   case shape {
-    Rectangle(x, y, w, h) -> {
+    shapes.Rectangle(x, y, w, h) -> {
       svg.rect([
         attribute.attribute("x", int.to_string(x)),
         attribute.attribute("y", int.to_string(y)),
@@ -29,7 +35,7 @@ pub fn draw(shape: Shape, selected: Bool) -> Element(msg) {
       ])
 
     }
-    Circle(x, y, rad) -> {
+    shapes.Circle(x, y, rad) -> {
       svg.circle([
         attribute.attribute("cx", int.to_string(x)),
         attribute.attribute("cy", int.to_string(y)),
@@ -39,9 +45,9 @@ pub fn draw(shape: Shape, selected: Bool) -> Element(msg) {
         attribute.attribute("stroke-width", stroke_width)
       ])
     }
-    Stroke(points) -> {
+    shapes.Stroke(points) -> {
       svg.polyline([
-        attribute.attribute("points", shapes.points_to_str(points)),
+        attribute.attribute("points", points_to_str(points)),
         attribute.attribute("stroke", "purple"),
         attribute.attribute("stroke-width", "3"),
         attribute.attribute("stroke-linecap", "round"),
@@ -50,4 +56,14 @@ pub fn draw(shape: Shape, selected: Bool) -> Element(msg) {
       ])
     }
   }
+}
+
+fn points_to_str(points: List(#(Int, Int)))  -> String {
+  let strings = list.map(points, fn(point) {
+    let #(x, y) = point
+
+    int.to_string(x) <> "," <> int.to_string(y)
+  })
+
+  string.join(strings, " ")
 }

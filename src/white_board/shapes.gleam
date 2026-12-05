@@ -1,7 +1,5 @@
 import gleam/int
 import gleam/float
-import gleam/list
-import gleam/string
 import gleam/option.{type Option, Some}
 
 pub type Shape {
@@ -65,14 +63,4 @@ pub fn extend_stroke(
     }
     _ -> preview
   }
-}
-
-pub fn points_to_str(points: List(#(Int, Int)))  -> String {
-  let strings = list.map(points, fn(point) {
-    let #(x, y) = point
-
-    int.to_string(x) <> "," <> int.to_string(y)
-  })
-
-  string.join(strings, " ")
 }
