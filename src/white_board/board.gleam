@@ -1,4 +1,4 @@
-import gleam/option.{type Option, None, Some}
+import gleam/option.{type Option, None}
 
 //my stuff
 import white_board/shapes.{type Shape}

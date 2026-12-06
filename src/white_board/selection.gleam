@@ -1,6 +1,24 @@
-import gleam/option.{type Option, Some, None}
-import white_board/tools.{type Tool}
+import gleam/list
+
 import white_board/shapes.{type Shape}
+
+pub fn select_at(
+  shapes: List(Shape),
+  point: #(Int, Int)
+) -> List(Int) {
+  let indexed = list.index_map(shapes, fn(shape, i) {
+    #(i, shape)
+  })
+
+  list.filter_map(indexed, fn(item) {
+    let #(i, shape) = item
+
+    case contains_point(shape, point) {
+      True -> Ok(i)
+      False -> Error(Nil)
+    }
+  })
+}
 
 pub fn contains_point(
   shape: Shape,

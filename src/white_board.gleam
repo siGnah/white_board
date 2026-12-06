@@ -13,10 +13,11 @@ import lustre/event
 //My stuff
 import white_board/board.{type Model, Model}
 import white_board/input.{type Message}
-import white_board/misc
+import white_board/selection
 import white_board/renderer
 import white_board/tools
 import white_board/shapes
+import white_board/drawing
 
 pub fn main() -> Nil {
   let app = lustre.simple(board.init, update, view)
@@ -33,18 +34,7 @@ fn update(model: Model, message: Message) -> Model {
       input.MouseDown(x, y) -> {
         case model.selected_tool {
           tools.Select -> {
-            let indexed = list.index_map(model.shapes, fn(shape, i) {
-              #(i, shape)
-            })
-
-            let s_shapes = list.filter_map(indexed, fn(item) {
-              let #(i, shape) = item
-
-              case misc.contains_point(shape, #(x, y)) {
-                True -> Ok(i)
-                False -> Error(Nil)
-              }
-            })
+            let s_shapes = selection.select_at(model.shapes, #(x, y))
 
             Model(..model, selected_shapes: s_shapes)
           }
@@ -59,7 +49,7 @@ fn update(model: Model, message: Message) -> Model {
           Some(start) -> {
             let shape = case model.selected_tool {
               tools.Pen -> model.preview
-              _, -> tools.create_shape(model.selected_tool, start, #(x, y))
+              _, -> drawing.create_shape(model.selected_tool, start, #(x, y))
             }
 
             case shape {
@@ -82,7 +72,7 @@ fn update(model: Model, message: Message) -> Model {
             case model.selected_tool {
               tools.Pen -> Model(..model, preview: shapes.extend_stroke(model.preview, #(x, y)))
               _ -> {
-                let shape = tools.create_shape(model.selected_tool, start, #(x, y))
+                let shape = drawing.create_shape(model.selected_tool, start, #(x, y))
                 Model(..model, preview: shape)
               }
             }
@@ -102,10 +92,10 @@ fn view(model: Model) -> Element(Message) {
 
   html.div([
     attribute.attribute("tabindex", "0"),
-    event.on_keydown(fn (key) {
-      input.keyboard_shortcut(key)
-    })
-  ], [
+    event.on_keydown(input.keyboard_shortcut)
+  ],
+
+  [
     html.text("Whiteboard"),
     
     tool_bar(),
