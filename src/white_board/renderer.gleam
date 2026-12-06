@@ -54,8 +54,8 @@ fn draw(shape: Shape, selected: Bool) -> Element(msg) {
     shapes.Stroke(_id, points) -> {
       svg.polyline([
         attribute.attribute("points", points_to_str(points)),
-        attribute.attribute("stroke", "purple"),
-        attribute.attribute("stroke-width", "3"),
+        attribute.attribute("stroke", stroke_color),
+        attribute.attribute("stroke-width", stroke_width),
         attribute.attribute("stroke-linecap", "round"),
         attribute.attribute("stroke-linejoin", "round"),
         attribute.attribute("fill", "none")
