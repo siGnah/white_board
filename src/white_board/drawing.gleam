@@ -1,14 +1,16 @@
 import gleam/option.{type Option, Some, None}
 
+import dream_uuid
+
 import white_board/shapes.{type Shape}
 import white_board/tools.{type Tool}
 import white_board/board.{type Model, Model}
 
-pub fn create_shape(
+fn create_shape(
   tool: Tool,
   start: #(Int, Int),
   end: #(Int, Int)
-) -> Option(Shape){
+) -> Option(Shape) {
   
   case tool {
     tools.Rectangle -> Some(shapes.rec_from_drag(start, end))
@@ -23,7 +25,7 @@ pub fn begin_drag(
   point: #(Int, Int)
 ) -> Model {
   let preview = case model.selected_tool {
-    tools.Pen -> Some(shapes.Stroke([point]))
+    tools.Pen -> Some(shapes.Stroke("", [point]))
     _ -> None
   }
 
@@ -64,14 +66,23 @@ pub fn finish_drag(
         _, -> create_shape(model.selected_tool, start, point)
       }
 
+
+      
+      
       case shape {
-        Some(new_shape) -> Model(
-          ..model,
-          shapes: [new_shape, ..model.shapes],
-          drag_start: None,
-          preview: None
-        )
-        None -> Model(..model, drag_start: None)
+        Some(new_shape) -> {
+          let id = dream_uuid.v4() |> dream_uuid.to_string()
+
+          let new_shape = shapes.set_id(new_shape, id)
+          
+          Model(
+            ..model,
+            shapes: [new_shape, ..model.shapes],
+            drag_start: None,
+            preview: None
+          )
+        }
+        None -> Model(..model, drag_start: None, preview: None)
       }
     }
   }

@@ -4,6 +4,7 @@ import gleam/option.{type Option, Some}
 
 pub type Shape {
   Rectangle(
+    id: String,
     x: Int,
     y: Int,
     w: Int,
@@ -11,15 +12,17 @@ pub type Shape {
   )
 
   Circle(
+    id: String,
     x: Int,
     y: Int,
     rad: Int
   )
 
-  Stroke(points: List(#(Int, Int)))
+  Stroke(
+    id: String,
+    points: List(#(Int, Int))
+  )
 }
-
-
 
 pub fn rec_from_drag(
   start: #(Int, Int),
@@ -34,7 +37,7 @@ pub fn rec_from_drag(
   let w = int.absolute_value(e_x - s_x)
   let h = int.absolute_value(e_y - s_y)
 
-  Rectangle(x, y, w, h)
+  Rectangle("", x, y, w, h)
 }
 
 pub fn cir_from_drag(
@@ -49,7 +52,7 @@ pub fn cir_from_drag(
 
   let assert Ok(radius) = int.square_root(dx*dx + dy*dy)
 
-  Circle(s_x, s_y, float.round(radius))
+  Circle("", s_x, s_y, float.round(radius))
 }
 
 pub fn extend_stroke(
@@ -57,10 +60,21 @@ pub fn extend_stroke(
   point: #(Int, Int)
 ) -> Option(Shape){
   case preview {
-    Some(Stroke(points)) -> {
+    Some(Stroke(id ,points)) -> {
       let new_points = [point, ..points]
-      Some(Stroke(new_points))
+      Some(Stroke(id, new_points))
     }
     _ -> preview
+  }
+}
+
+pub fn set_id(
+  shape: Shape,
+  id: String
+) -> Shape {
+  case shape {
+    Rectangle(..) -> Rectangle(..shape, id: id)
+    Circle(..) -> Circle(..shape, id:id)
+    Stroke(..) -> Stroke(..shape, id:id)
   }
 }

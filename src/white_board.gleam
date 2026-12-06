@@ -25,8 +25,15 @@ case message {
 
     input.SelectTool(tool) -> Model(..model, selected_tool: tool)
 
-    input.Clear -> Model(..model, shapes: [], preview: None)
+    input.Clear -> Model(
+      ..model,
+      shapes: [],
+      selected_shapes: [],
+      drag_start: None,
+      preview: None,
+    )
 
+    //mose down
     input.MouseDown(x, y) -> {
       case model.selected_tool {
         tools.Select -> {
@@ -47,7 +54,6 @@ case message {
     input.MouseUp(x, y) -> {
       drawing.finish_drag(model, #(x, y))
     }
-
   }
 }
 
