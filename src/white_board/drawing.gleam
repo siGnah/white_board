@@ -2,6 +2,7 @@ import gleam/option.{type Option, Some, None}
 
 import white_board/shapes.{type Shape}
 import white_board/tools.{type Tool}
+import white_board/board.{type Model, Model}
 
 pub fn create_shape(
   tool: Tool,
@@ -15,4 +16,20 @@ pub fn create_shape(
     tools.Pen -> None
     tools.Select -> None
   }
+}
+
+pub fn begin_drag(
+  model: Model,
+  point: #(Int, Int)
+) -> Model {
+  let preview = case model.selected_tool {
+    tools.Pen -> Some(shapes.Stroke([point]))
+    _ -> None
+  }
+
+  Model(
+    ..model,
+    drag_start: Some(point),
+    preview: preview
+  )
 }

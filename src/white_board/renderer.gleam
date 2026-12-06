@@ -1,15 +1,21 @@
-//my imports
-import white_board/shapes.{type Shape}
-
 //gleam
 import gleam/int
 import gleam/string
 import gleam/list
+import gleam/option.{Some, None}
 
 //lustre
 import lustre/element.{type Element}
+import lustre/element/html
 import lustre/element/svg
 import lustre/attribute
+import lustre/event
+
+//my stuff
+import white_board/shapes.{type Shape}
+import white_board/board.{type Model}
+import white_board/input.{type Message}
+import white_board/tools
 
 pub fn draw(shape: Shape, selected: Bool) -> Element(msg) {
   let stroke_width = case selected {
@@ -67,3 +73,53 @@ fn points_to_str(points: List(#(Int, Int)))  -> String {
 
   string.join(strings, " ")
 }
+
+pub fn view(model: Model) -> Element(Message) {
+  let drawbles = case model.preview {
+    None -> model.shapes
+    Some(shape) -> list.append(model.shapes, [shape])
+  }
+
+  html.div([
+    attribute.attribute("tabindex", "0"),
+    event.on_keydown(input.keyboard_shortcut)
+  ],
+
+  [
+    html.text("Whiteboard"),
+    
+    tool_bar(),
+
+    svg.svg([
+        attribute.attribute("width", "800"),
+        attribute.attribute("height", "500"),
+        attribute.attribute("style", "background: #202020"),
+        event.on("mousedown", input.mouse_decoder(input.MouseDown)),
+        event.on("mouseup", input.mouse_decoder(input.MouseUp)),
+        event.on("mousemove", input.mouse_decoder(input.MouseMove))
+    ], list.index_map(drawbles, fn(shape, i) {
+      let selected = list.contains(model.selected_shapes, i)
+
+      draw(shape, selected)
+    })
+  )])
+}
+
+fn create_button(name: String, message: Message) -> Element(Message) {
+    html.button(
+        [event.on_click(message)],
+        [html.text(name)]
+    )
+}
+
+fn tool_bar() -> Element(Message) {  
+  html.div([], [
+    create_button("Pen", input.SelectTool(tools.Pen)),
+    create_button("Rectangle", input.SelectTool(tools.Rectangle)),
+    create_button("Circle", input.SelectTool(tools.Circle)),
+    create_button("Select", input.SelectTool(tools.Select)),
+    create_button("Clear", input.Clear)
+  ])
+}
+
+
