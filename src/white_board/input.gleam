@@ -9,6 +9,7 @@ pub type Message {
   MouseDown(x: Int, y:Int)
   MouseUp(x:Int, y:Int)
   MouseMove(x:Int, y:Int)
+  DeleteSelection
 }
 
 pub fn mouse_decoder(
@@ -26,6 +27,7 @@ pub fn keyboard_shortcut(key: String) -> Message {
     "r" -> SelectTool(tools.Rectangle)
     "c" -> SelectTool(tools.Circle)
     "s" -> SelectTool(tools.Select)
+    "Delete" -> DeleteSelection
     _ -> NoOp
   }
 }

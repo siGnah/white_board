@@ -16,8 +16,8 @@ pub fn init(_flags: Nil) -> Model {
 
 pub type Model {
   Model(
-    shapes: List(String),
-    selected_shapes: List(Int),
+    shapes: List(Shape),
+    selected_shapes: List(String),
     selected_tool: Tool,
     drag_start: Option(#(Int, Int)),
     preview: Option(Shape)

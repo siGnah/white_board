@@ -25,6 +25,8 @@ case message {
 
     input.SelectTool(tool) -> Model(..model, selected_tool: tool)
 
+    input.DeleteSelection -> selection.delete_selection(model)
+
     input.Clear -> Model(
       ..model,
       shapes: [],

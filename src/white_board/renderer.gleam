@@ -29,7 +29,7 @@ fn draw(shape: Shape, selected: Bool) -> Element(msg) {
   }
 
   case shape {
-    shapes.Rectangle(x, y, w, h) -> {
+    shapes.Rectangle(_id, x, y, w, h) -> {
       svg.rect([
         attribute.attribute("x", int.to_string(x)),
         attribute.attribute("y", int.to_string(y)),
@@ -41,7 +41,7 @@ fn draw(shape: Shape, selected: Bool) -> Element(msg) {
       ])
 
     }
-    shapes.Circle(x, y, rad) -> {
+    shapes.Circle(_id, x, y, rad) -> {
       svg.circle([
         attribute.attribute("cx", int.to_string(x)),
         attribute.attribute("cy", int.to_string(y)),
@@ -51,7 +51,7 @@ fn draw(shape: Shape, selected: Bool) -> Element(msg) {
         attribute.attribute("stroke-width", stroke_width)
       ])
     }
-    shapes.Stroke(points) -> {
+    shapes.Stroke(_id, points) -> {
       svg.polyline([
         attribute.attribute("points", points_to_str(points)),
         attribute.attribute("stroke", "purple"),
@@ -97,8 +97,8 @@ pub fn view(model: Model) -> Element(Message) {
         event.on("mousedown", input.mouse_decoder(input.MouseDown)),
         event.on("mouseup", input.mouse_decoder(input.MouseUp)),
         event.on("mousemove", input.mouse_decoder(input.MouseMove))
-    ], list.index_map(drawbles, fn(shape, i) {
-      let selected = list.contains(model.selected_shapes, i)
+    ], list.map(drawbles, fn(shape) {
+      let selected = list.contains(model.selected_shapes, shape.id)
 
       draw(shape, selected)
     })
