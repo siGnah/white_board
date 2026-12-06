@@ -1,6 +1,5 @@
 //Gleam
 import gleam/list
-import gleam/dynamic/decode
 import gleam/option.{type Option, Some, None}
 
 //Lustre
@@ -12,57 +11,26 @@ import lustre/attribute
 import lustre/event
 
 //My stuff
-import white_board/shapes.{type Shape}
-import white_board/tools.{type Tool}
+import white_board/board.{type Model, Model}
+import white_board/input.{type Message}
 import white_board/misc
-
-type Model {
-  Model(
-    shapes: List(Shape),
-    selected_shapes: List(Int),
-    selected_tool: Tool,
-    drag_start: Option(#(Int, Int)),
-    preview: Option(Shape)
-  )
-}
-
-type Message {
-  NoOp
-  SelectTool(Tool)
-  Clear
-  MouseDown(x: Int, y:Int)
-  MouseUp(x:Int, y:Int)
-  MouseMove(x:Int, y:Int)
-}
+import white_board/renderer
+import white_board/tools
 
 pub fn main() -> Nil {
 
-  let app = lustre.simple(init, update, view)
+  let app = lustre.simple(board.init, update, view)
   let assert Ok(_) = lustre.start(app, "#app", Nil)
   
   Nil
 }
 
-// INITIALIZATION
-
-fn init(_flags: Nil) -> Model {
-  Model(
-    shapes: [],
-    selected_shapes: [],
-    selected_tool: tools.Select,
-    drag_start: None,
-    preview: None
-  )
-}
-
-// UPDATE
-
 fn update(model: Model, message: Message) -> Model {
   case message {
-      NoOp -> model
-      SelectTool(tool) -> Model(..model, selected_tool: tool)
-      Clear -> Model(..model, shapes: [], preview: None)
-      MouseDown(x, y) -> {
+      input.NoOp -> model
+      input.SelectTool(tool) -> Model(..model, selected_tool: tool)
+      input.Clear -> Model(..model, shapes: [], preview: None)
+      input.MouseDown(x, y) -> {
         case model.selected_tool {
           tools.Select -> {
             let indexed = list.index_map(model.shapes, fn(shape, i) {
@@ -85,7 +53,7 @@ fn update(model: Model, message: Message) -> Model {
         }
       }
       //mouse up
-      MouseUp(x, y) -> {
+      input.MouseUp(x, y) -> {
         case model.drag_start {
           None -> model
           Some(start) -> {
@@ -106,7 +74,7 @@ fn update(model: Model, message: Message) -> Model {
         }
       }
       //mouse down
-      MouseMove(x, y) -> {
+      input.MouseMove(x, y) -> {
         case model.drag_start {
           None -> model
           Some(start) -> {
@@ -134,7 +102,7 @@ fn view(model: Model) -> Element(Message) {
   html.div([
     attribute.attribute("tabindex", "0"),
     event.on_keydown(fn (key) {
-      case misc.keyboard_shortcut(key) {
+      case input.keyboard_shortcut(key) {
         Some(tool) -> SelectTool(tool)
         None -> NoOp
       }
@@ -154,7 +122,7 @@ fn view(model: Model) -> Element(Message) {
     ], list.index_map(drawbles, fn(shape, i) {
       let selected = list.contains(model.selected_shapes, i)
 
-      shapes.draw(shape, selected)
+      renderer.draw(shape, selected)
     })
   )])
 }
@@ -176,11 +144,4 @@ fn create_button(name: String, message: Message) -> Element(Message) {
     )
 }
 
-fn mouse_decoder(
-  message: fn(Int, Int) -> Message
-) -> decode.Decoder(Message) {
-  use x <- decode.field("offsetX", decode.int)
-  use y <- decode.field("offsetY", decode.int)
 
-  decode.success(message(x, y))
-}
