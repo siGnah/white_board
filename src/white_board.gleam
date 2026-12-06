@@ -1,6 +1,6 @@
 //Gleam
 import gleam/list
-import gleam/option.{type Option, Some, None}
+import gleam/option.{Some, None}
 
 //Lustre
 import lustre
@@ -16,9 +16,9 @@ import white_board/input.{type Message}
 import white_board/misc
 import white_board/renderer
 import white_board/tools
+import white_board/shapes
 
 pub fn main() -> Nil {
-
   let app = lustre.simple(board.init, update, view)
   let assert Ok(_) = lustre.start(app, "#app", Nil)
   
@@ -59,7 +59,8 @@ fn update(model: Model, message: Message) -> Model {
           Some(start) -> {
             let shape = case model.selected_tool {
               tools.Pen -> model.preview
-              _, -> tools.create_shape(model.selected_tool, start, #(x, y))            }
+              _, -> tools.create_shape(model.selected_tool, start, #(x, y))
+            }
 
             case shape {
               Some(new_shape) -> Model(
@@ -102,10 +103,7 @@ fn view(model: Model) -> Element(Message) {
   html.div([
     attribute.attribute("tabindex", "0"),
     event.on_keydown(fn (key) {
-      case input.keyboard_shortcut(key) {
-        Some(tool) -> SelectTool(tool)
-        None -> NoOp
-      }
+      input.keyboard_shortcut(key)
     })
   ], [
     html.text("Whiteboard"),
@@ -116,9 +114,9 @@ fn view(model: Model) -> Element(Message) {
         attribute.attribute("width", "800"),
         attribute.attribute("height", "500"),
         attribute.attribute("style", "background: #202020"),
-        event.on("mousedown", mouse_decoder(MouseDown)),
-        event.on("mouseup", mouse_decoder(MouseUp)),
-        event.on("mousemove", mouse_decoder(MouseMove))
+        event.on("mousedown", input.mouse_decoder(input.MouseDown)),
+        event.on("mouseup", input.mouse_decoder(input.MouseUp)),
+        event.on("mousemove", input.mouse_decoder(input.MouseMove))
     ], list.index_map(drawbles, fn(shape, i) {
       let selected = list.contains(model.selected_shapes, i)
 
@@ -129,11 +127,11 @@ fn view(model: Model) -> Element(Message) {
 
 fn tool_bar() -> Element(Message) {  
   html.div([], [
-    create_button("Pen", SelectTool(tools.Pen)),
-    create_button("Rectangle", SelectTool(tools.Rectangle)),
-    create_button("Circle", SelectTool(tools.Circle)),
-    create_button("Select", SelectTool(tools.Select)),
-    create_button("Clear", Clear)
+    create_button("Pen", input.SelectTool(tools.Pen)),
+    create_button("Rectangle", input.SelectTool(tools.Rectangle)),
+    create_button("Circle", input.SelectTool(tools.Circle)),
+    create_button("Select", input.SelectTool(tools.Select)),
+    create_button("Clear", input.Clear)
   ])
 }
 
@@ -143,5 +141,3 @@ fn create_button(name: String, message: Message) -> Element(Message) {
         [html.text(name)]
     )
 }
-
-
