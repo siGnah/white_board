@@ -33,3 +33,46 @@ pub fn begin_drag(
     preview: preview
   )
 }
+
+pub fn update_drag(
+  model: Model,
+  point: #(Int, Int)
+) -> Model {
+  case model.drag_start {
+    None -> model
+    Some(start) -> {
+      case model.selected_tool {
+        tools.Pen -> Model(..model, preview: shapes.extend_stroke(model.preview, point))
+        _ -> {
+          let shape = create_shape(model.selected_tool, start, point)
+          Model(..model, preview: shape)
+        }
+      }
+    }
+  }
+}
+
+pub fn finish_drag(
+  model: Model,
+  point: #(Int, Int)
+) -> Model {
+  case model.drag_start {
+    None -> model
+    Some(start) -> {
+      let shape = case model.selected_tool {
+        tools.Pen -> model.preview
+        _, -> create_shape(model.selected_tool, start, point)
+      }
+
+      case shape {
+        Some(new_shape) -> Model(
+          ..model,
+          shapes: [new_shape, ..model.shapes],
+          drag_start: None,
+          preview: None
+        )
+        None -> Model(..model, drag_start: None)
+      }
+    }
+  }
+}

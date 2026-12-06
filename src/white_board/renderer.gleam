@@ -17,7 +17,7 @@ import white_board/board.{type Model}
 import white_board/input.{type Message}
 import white_board/tools
 
-pub fn draw(shape: Shape, selected: Bool) -> Element(msg) {
+fn draw(shape: Shape, selected: Bool) -> Element(msg) {
   let stroke_width = case selected {
     True -> "5"
     False -> "3"
@@ -106,10 +106,10 @@ pub fn view(model: Model) -> Element(Message) {
 }
 
 fn create_button(name: String, message: Message) -> Element(Message) {
-    html.button(
-        [event.on_click(message)],
-        [html.text(name)]
-    )
+  html.button(
+      [event.on_click(message)],
+      [html.text(name)]
+  )
 }
 
 fn tool_bar() -> Element(Message) {  
